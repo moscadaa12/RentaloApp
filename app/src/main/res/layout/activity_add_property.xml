@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#F5F5F5"
     tools:context=".AddPropertyActivity">
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:fillViewport="true"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent">
 
@@ -16,97 +19,156 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:paddingHorizontal="24dp"
+            android:paddingTop="32dp"
+            android:paddingBottom="32dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Añadir Propiedad"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="24dp"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Nombre de la Propiedad"
-                android:layout_marginBottom="4dp"/>
-            <EditText
-                android:id="@+id/edit_text_property_name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Ej: Casa Principal"
-                android:inputType="textCapSentences"
-                android:minHeight="50dp"
-                android:paddingHorizontal="16dp"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_rounded_corners"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Dirección"
-                android:layout_marginBottom="4dp"/>
-            <EditText
-                android:id="@+id/edit_text_address"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Ej: Av. Sol 123"
-                android:inputType="textPostalAddress"
-                android:minHeight="50dp"
-                android:paddingHorizontal="16dp"
-                android:layout_marginBottom="16dp"
-                android:background="@drawable/bg_rounded_corners"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Descripción (Opcional)"
-                android:layout_marginBottom="4dp"/>
-            <EditText
-                android:id="@+id/edit_text_description"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Ej: Cerca al parque..."
-                android:inputType="textMultiLine"
-                android:lines="3"
-                android:gravity="top"
-                android:padding="16dp"
-                android:layout_marginBottom="24dp"
-                android:background="@drawable/bg_rounded_corners"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Ubicación"
-                android:textSize="18sp"
+                android:text="Nueva Propiedad"
+                android:textColor="#311B92"
+                android:textSize="28sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="8dp"/>
 
-            <androidx.fragment.app.FragmentContainerView
-                android:id="@+id/map_container_fragment"
-                android:name="com.google.android.gms.maps.SupportMapFragment"
-                android:layout_width="match_parent"
-                android:layout_height="200dp"
-                android:layout_marginBottom="16dp"
-                android:tag="map_fragment" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ingresa los detalles para publicar tu alquiler."
+                android:textColor="#757575"
+                android:textSize="14sp"
+                android:layout_marginBottom="32dp"/>
 
-            <Button
-                android:id="@+id/button_use_current_location"
+            <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Usar mi ubicación actual"
-                android:minHeight="50dp"
-                android:backgroundTint="#673AB7"
-                android:layout_marginBottom="16dp"/>
+                android:hint="Nombre de la Propiedad"
+                android:layout_marginBottom="16dp"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                app:startIconDrawable="@drawable/ic_home_black_24dp"
+                app:startIconTint="#512DA8"
+                app:boxStrokeColor="#512DA8"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp">
 
-            <Button
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edit_text_property_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapSentences"
+                    android:maxLines="1"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Dirección Exacta"
+                android:layout_marginBottom="16dp"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                app:startIconDrawable="@drawable/ic_location_on_black_24dp"
+                app:startIconTint="#512DA8"
+                app:boxStrokeColor="#512DA8"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edit_text_address"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textPostalAddress"
+                    android:maxLines="1"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Descripción (Servicios, reglas, etc.)"
+                android:layout_marginBottom="24dp"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                app:startIconDrawable="@drawable/ic_description_black_24dp"
+                app:startIconTint="#512DA8"
+                app:boxStrokeColor="#512DA8"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edit_text_description"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textMultiLine"
+                    android:minLines="3"
+                    android:gravity="top"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Ubicación en Mapa"
+                    android:textStyle="bold"
+                    android:textSize="16sp"
+                    android:textColor="#424242"/>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_use_current_location"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Usar GPS"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:textColor="#673AB7"
+                    app:icon="@drawable/ic_my_location_black_24dp"
+                    app:iconTint="#673AB7"/>
+            </LinearLayout>
+
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="4dp"
+                android:layout_marginBottom="32dp">
+
+                <androidx.fragment.app.FragmentContainerView
+                    android:id="@+id/map_container_fragment"
+                    android:name="com.google.android.gms.maps.SupportMapFragment"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:tag="map_fragment" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Toca para fijar el punto"
+                    android:background="#AAFFFFFF"
+                    android:padding="4dp"
+                    android:textSize="10sp"
+                    android:layout_gravity="bottom|center_horizontal"
+                    android:layout_marginBottom="8dp"/>
+            </androidx.cardview.widget.CardView>
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_save_property"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="56dp"
                 android:text="Guardar Propiedad"
-                android:minHeight="50dp"
-                android:backgroundTint="#512DA8"/>
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:cornerRadius="28dp"
+                android:backgroundTint="#512DA8"
+                app:elevation="6dp"/>
 
         </LinearLayout>
     </ScrollView>

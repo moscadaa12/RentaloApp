@@ -3,31 +3,32 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main_tenant_calendar"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:id="@+id/main_tenant_calendar"
-    android:background="#F8F8F8"
+    android:background="#F5F5F5"
     tools:context=".TenantCalendarActivity">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar_calendar"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="#5E35B1" app:title="Calendario de Pagos"
+        android:background="#5E35B1"
+        android:elevation="4dp"
+        app:title="Mis Fechas de Pago"
         app:titleTextColor="@android:color/white"
-        app:navigationIcon="?attr/homeAsUpIndicator"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:navigationIcon="@drawable/ic_arrow_back_white_24dp"
+        app:layout_constraintTop_toTopOf="parent" />
 
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         android:id="@+id/calendar_card_view"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="20dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="8dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="24dp"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="6dp"
+        app:cardBackgroundColor="@android:color/white"
         app:layout_constraintTop_toBottomOf="@id/toolbar_calendar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -36,22 +37,28 @@
             android:id="@+id/calendar_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingBottom="8dp"
-            android:paddingTop="8dp"
+            android:theme="@style/ThemeOverlay.MaterialComponents.Light"
+            android:dateTextAppearance="@style/TextAppearance.AppCompat.Medium"
+            android:weekDayTextAppearance="@style/TextAppearance.AppCompat.Small"
             android:firstDayOfWeek="2"
-            /> </androidx.cardview.widget.CardView>
+            android:paddingBottom="8dp"/>
+
+    </com.google.android.material.card.MaterialCardView>
 
     <TextView
         android:id="@+id/text_detail_section_title"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="24dp"
-        android:text="Pagos Programados (Fecha)"
+        android:text="Pagos Programados"
         android:textSize="18sp"
         android:textStyle="bold"
-        android:textColor="@color/black"
+        android:textColor="#311B92"
         android:paddingTop="24dp"
         android:paddingBottom="8dp"
+        app:drawableStartCompat="@drawable/ic_event_note_black_24dp"
+        android:drawablePadding="8dp"
+        app:drawableTint="#5E35B1"
         app:layout_constraintTop_toBottomOf="@id/calendar_card_view"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
@@ -60,28 +67,33 @@
         android:id="@+id/text_no_payments_message"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:text="No hay pagos programados para el día seleccionado."
+        android:text="No tienes pagos programados para este día.\n¡Disfruta tu estancia!"
+        android:textAlignment="center"
         android:textSize="16sp"
-        android:textColor="#757575"
-        android:paddingVertical="16dp"
+        android:textColor="#9E9E9E"
+        android:paddingVertical="32dp"
+        android:paddingHorizontal="32dp"
         android:gravity="center"
         android:visibility="gone"
+        android:drawableTop="@drawable/ic_event_available_black_24dp"
+        android:drawablePadding="16dp"
+        android:drawableTint="#BDBDBD"
         app:layout_constraintTop_toBottomOf="@id/text_detail_section_title"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
-
+        app:layout_constraintEnd_toEndOf="parent"
+        tools:visibility="visible"/>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_view_payments"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="16dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="16dp"
+        android:clipToPadding="false"
         app:layout_constraintTop_toBottomOf="@id/text_detail_section_title"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         tools:listitem="@layout/item_tenant_payment_detail"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

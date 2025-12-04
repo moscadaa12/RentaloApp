@@ -1,49 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="16dp"
-    android:layout_marginVertical="8dp"
-
+    android:layout_marginHorizontal="4dp"
+    android:layout_marginBottom="12dp"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?android:attr/selectableItemBackground"
+    app:cardBackgroundColor="@android:color/white"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="3dp"
+    app:strokeWidth="0dp">
 
-    app:cardCornerRadius="8dp"
-    app:cardElevation="4dp">
-
-    <LinearLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
         android:padding="16dp">
+
+        <ImageView
+            android:id="@+id/img_house_icon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/ic_home_black_24dp"
+            app:tint="#5E35B1"
+            android:background="@drawable/bg_circle_light"
+            android:padding="10dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:contentDescription="Icono casa"/>
 
         <TextView
             android:id="@+id/text_property_name"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="Nombre de la Propiedad"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="8dp"
+            tools:text="Casa de Campo"
             android:textSize="18sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:textColor="#212121"
+            app:layout_constraintStart_toEndOf="@id/img_house_icon"
+            app:layout_constraintEnd_toStartOf="@id/img_arrow"
+            app:layout_constraintTop_toTopOf="@id/img_house_icon"/>
 
         <TextView
             android:id="@+id/text_property_address"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Dirección Completa"
-            android:textSize="14sp" />
+            tools:text="Av. Sol 123, Cusco"
+            android:textSize="13sp"
+            android:textColor="#757575"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            app:drawableStartCompat="@drawable/ic_location_on_black_24dp"
+            app:drawableTint="#757575"
+            android:drawablePadding="4dp"
+            app:layout_constraintStart_toStartOf="@id/text_property_name"
+            app:layout_constraintEnd_toStartOf="@id/img_arrow"
+            app:layout_constraintTop_toBottomOf="@id/text_property_name"/>
 
         <TextView
             android:id="@+id/text_property_description"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Descripción corta o notas."
+            android:layout_marginTop="8dp"
+            tools:text="Hermosa vista, cerca al parque. Ideal para familias."
+            android:textSize="12sp"
+            android:textColor="#9E9E9E"
             android:maxLines="2"
             android:ellipsize="end"
-            android:textSize="12sp" />
+            android:lineSpacingExtra="2dp"
+            app:layout_constraintStart_toStartOf="@id/text_property_name"
+            app:layout_constraintEnd_toStartOf="@id/img_arrow"
+            app:layout_constraintTop_toBottomOf="@id/text_property_address"
+            app:layout_constraintBottom_toBottomOf="parent"/>
 
-    </LinearLayout>
-</androidx.cardview.widget.CardView>
+        <ImageView
+            android:id="@+id/img_arrow"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@drawable/ic_chevron_right_24dp"
+            app:tint="#BDBDBD"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</com.google.android.material.card.MaterialCardView>

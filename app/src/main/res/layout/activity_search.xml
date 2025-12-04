@@ -1,121 +1,155 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F8F8"
+    android:background="#F5F5F5"
     tools:context=".SearchActivity">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar_search"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="?attr/colorPrimary"
-        app:title="Buscar Cuartos Disponibles"
+        android:background="#5E35B1"
+        android:elevation="4dp"
+        app:title="Buscar Cuartos"
         app:titleTextColor="@android:color/white"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:navigationIcon="@drawable/ic_arrow_back_white_24dp"
+        app:layout_constraintTop_toTopOf="parent" />
 
-    <LinearLayout
-        android:id="@+id/search_container"
-        android:layout_width="0dp"
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/card_search_container"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="16dp"
-        app:layout_constraintTop_toBottomOf="@id/toolbar_search"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        android:layout_margin="16dp"
+        app:cardCornerRadius="12dp"
+        app:cardElevation="4dp"
+        app:cardBackgroundColor="@android:color/white"
+        app:layout_constraintTop_toBottomOf="@id/toolbar_search">
 
-        <EditText
-            android:id="@+id/edit_text_search_input"
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:padding="12dp"
-            android:hint="Ciudad, barrio o precio máximo"
-            android:drawableStart="@drawable/ic_search_24"
-            android:drawablePadding="8dp"
-            android:background="@drawable/rounded_edittext_background"
-            android:inputType="text"
-            android:imeOptions="actionSearch"
-            android:maxLines="1"
-            android:layout_marginEnd="8dp"/>
+            android:orientation="horizontal"
+            android:padding="8dp"
+            android:gravity="center_vertical">
 
-        <Button
-            android:id="@+id/btn_search_submit"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:text="Buscar"
-            android:textSize="14sp"
-            android:paddingHorizontal="16dp"/>
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/input_layout_search"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Ciudad, zona o precio máx."
+                app:startIconDrawable="@drawable/ic_search_24"
+                app:startIconTint="#5E35B1"
+                app:endIconMode="clear_text"
+                app:boxBackgroundColor="@android:color/transparent"
+                app:boxStrokeWidth="0dp"
+                app:boxStrokeWidthFocused="0dp"
+                app:hintAnimationEnabled="true">
 
-    </LinearLayout>
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edit_text_search_input"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="text"
+                    android:imeOptions="actionSearch"
+                    android:maxLines="1"
+                    android:background="@android:color/transparent"/>
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_search_submit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Buscar"
+                android:textColor="@android:color/white"
+                android:backgroundTint="#5E35B1"
+                app:cornerRadius="8dp"
+                android:layout_marginStart="4dp"/>
+
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
 
     <LinearLayout
         android:id="@+id/results_header_container"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_marginStart="16dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginTop="24dp"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
         android:gravity="center_vertical"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/search_container">
+        app:layout_constraintTop_toBottomOf="@id/card_search_container">
 
         <TextView
             android:id="@+id/text_results_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Resultados de Búsqueda"
+            android:text="Resultados"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="@color/black"/>
+            android:textColor="#424242"/>
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_contact_owner_search_screen"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:drawableStart="@drawable/ic_phone_24"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="8dp"
-            android:text="Contactar Propietario"
+            android:text="Llamar Dueño"
             android:textSize="12sp"
-            android:visibility="gone" />
+            android:textColor="#4CAF50"
+            app:icon="@drawable/ic_phone_black_24dp"
+            app:iconTint="#4CAF50"
+            app:strokeColor="#4CAF50"
+            app:strokeWidth="1dp"
+            android:visibility="gone"
+            tools:visibility="visible"/>
 
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/text_no_results"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="No se encontraron cuartos disponibles. Intenta con otra búsqueda."
-        android:textAlignment="center"
-        android:textSize="16sp"
-        android:layout_marginTop="32dp"
-        android:layout_marginHorizontal="32dp"
-        android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/results_header_container"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
-
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recycler_view_search_results"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:paddingHorizontal="16dp"
-        android:layout_marginTop="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp"
+        android:clipToPadding="false"
         app:layout_constraintTop_toBottomOf="@id/results_header_container"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         tools:listitem="@layout/item_room_card" />
+
+    <LinearLayout
+        android:id="@+id/layout_no_results"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center"
+        app:layout_constraintTop_toBottomOf="@id/results_header_container"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <TextView
+            android:id="@+id/text_no_results"
+            android:layout_width="250dp"
+            android:layout_height="wrap_content"
+            android:text="No encontramos cuartos con esos criterios."
+            android:textAlignment="center"
+            android:textSize="16sp"
+            android:textColor="#9E9E9E"
+            android:visibility="gone"
+            tools:visibility="visible"
+            android:drawableTop="@drawable/ic_search_24"
+            android:drawablePadding="16dp"
+            android:drawableTint="#BDBDBD"/>
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,233 +1,180 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/white"
+    android:background="#F5F5F5"
     tools:context=".MainActivity">
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:fillViewport="true">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingBottom="40dp"
-            android:paddingHorizontal="24dp"> <ImageView
-            android:id="@+id/image_illustration_placeholder"
-            android:layout_width="0dp"
-            android:layout_height="180dp"
-            android:layout_marginTop="32dp"
-            android:contentDescription="Ilustración de Inicio de Sesión"
-            android:src="@drawable/ic_illustration_login"
-            android:scaleType="fitCenter"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            android:orientation="vertical"
+            android:padding="32dp"
+            android:gravity="center_vertical">
+
+            <ImageView
+                android:id="@+id/logo_app"
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:src="@mipmap/ic_launcher_round"
+                android:layout_gravity="center"
+                android:layout_marginBottom="24dp"/>
 
             <TextView
                 android:id="@+id/text_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Iniciar Sesión"
-                android:textSize="36sp"
+                android:text="Bienvenido"
+                android:textSize="32sp"
                 android:textStyle="bold"
-                android:textColor="@color/black"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/image_illustration_placeholder" />
+                android:textColor="#311B92"
+                android:layout_gravity="center"/>
 
             <TextView
-                android:id="@+id/text_instruction"
-                android:layout_width="0dp"
+                android:id="@+id/text_subtitle"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Ingresa tu correo y contraseña para continuar"
-                android:textAlignment="center"
+                android:text="Inicia sesión para continuar"
                 android:textSize="16sp"
                 android:textColor="#757575"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/text_title" />
+                android:layout_gravity="center"
+                android:layout_marginBottom="48dp"/>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layout_email"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
                 android:hint="Correo Electrónico"
-                app:startIconDrawable="@drawable/ic_email_24"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/text_instruction">
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                app:startIconDrawable="@drawable/ic_email_black_24dp"
+                app:startIconTint="#512DA8"
+                app:boxStrokeColor="#512DA8"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp"
+                android:layout_marginBottom="16dp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edit_text_email"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textEmailAddress"
-                    android:minHeight="48dp" />
+                    android:inputType="textEmailAddress"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/layout_password"
-                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:hint="Contraseña"
-                app:startIconDrawable="@drawable/ic_lock_24"
-                app:passwordToggleEnabled="true"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/layout_email">
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                app:startIconDrawable="@drawable/ic_lock_black_24dp"
+                app:startIconTint="#512DA8"
+                app:endIconMode="password_toggle"
+                app:boxStrokeColor="#512DA8"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edit_text_password"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textPassword"
-                    android:minHeight="48dp" />
+                    android:inputType="textPassword"/>
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
                 android:id="@+id/text_recover_password"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
                 android:text="¿Olvidaste tu contraseña?"
-                android:textColor="?attr/colorPrimary"
-                android:textSize="14sp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/layout_password" />
+                android:textColor="#512DA8"
+                android:textStyle="bold"
+                android:layout_gravity="end"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="24dp"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_login"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:minHeight="55dp"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
                 android:text="Ingresar"
-                android:textSize="18sp"
-                app:cornerRadius="12dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/text_recover_password" />
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:cornerRadius="28dp"
+                android:backgroundTint="#512DA8"
+                app:elevation="6dp"/>
 
             <LinearLayout
-                android:id="@+id/layout_divider"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
                 android:gravity="center"
-                android:orientation="horizontal"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/button_login">
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1"
-                    android:background="@color/divider_color" />
-
-                <TextView
-                    android:id="@+id/text_or_continue_with"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="16dp"
-                    android:text="O continuar con"
-                    android:textColor="#757575" />
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1"
-                    android:background="@color/divider_color" />
+                android:layout_marginVertical="24dp">
+                <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:background="#E0E0E0"/>
+                <TextView android:text="O continúa con" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginHorizontal="12dp" android:textColor="#9E9E9E"/>
+                <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" android:background="#E0E0E0"/>
             </LinearLayout>
 
-
             <LinearLayout
-                android:id="@+id/layout_social_buttons"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:orientation="horizontal"
-                android:weightSum="2"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/layout_divider">
+                android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/button_google"
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
-                    android:layout_marginEnd="8dp"
+                    android:layout_height="56dp"
                     android:layout_weight="1"
                     android:text="Google"
-                    android:textAllCaps="false"
+                    android:textColor="#424242"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     app:icon="@drawable/ic_google_24"
                     app:iconTint="@null"
-                    app:cornerRadius="10dp"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                    android:textColor="@color/text_dark"
-                    app:strokeColor="@color/divider_color"
-                    app:strokeWidth="1dp"/>
+                    app:strokeColor="#E0E0E0"
+                    app:cornerRadius="12dp"
+                    android:layout_marginEnd="8dp"/>
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/button_facebook"
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
-                    android:layout_marginStart="8dp"
+                    android:layout_height="56dp"
                     android:layout_weight="1"
                     android:text="Facebook"
-                    android:textAllCaps="false"
+                    android:textColor="#424242"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     app:icon="@drawable/ic_facebook_24"
                     app:iconTint="@null"
-                    app:cornerRadius="10dp"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                    android:textColor="@color/text_dark"
-                    app:strokeColor="@color/divider_color"
-                    app:strokeWidth="1dp"/>
-
+                    app:strokeColor="#E0E0E0"
+                    app:cornerRadius="12dp"
+                    android:layout_marginStart="8dp"/>
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="40dp"
-                android:orientation="horizontal"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/layout_social_buttons">
-
-                <TextView
-                    android:id="@+id/text_no_account"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="¿No tienes una cuenta?"
-                    android:textColor="@color/text_dark" />
-
+                android:layout_gravity="center"
+                android:layout_marginTop="32dp">
+                <TextView android:text="¿No tienes cuenta?" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#616161"/>
                 <TextView
                     android:id="@+id/text_register"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
                     android:text="Regístrate"
-                    android:textColor="?attr/colorPrimary"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    android:textColor="#512DA8"
+                    android:layout_marginStart="6dp"/>
             </LinearLayout>
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+        </LinearLayout>
     </ScrollView>
-
 </androidx.constraintlayout.widget.ConstraintLayout>

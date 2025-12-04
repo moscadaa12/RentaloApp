@@ -5,49 +5,46 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8F8F8"
+    android:background="#F5F5F5"
     tools:context=".ReportsActivity">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar_reports"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="#5E35B1"
-        app:title="Reportes de Pagos Pendientes"
+        android:elevation="4dp"
+        app:title="Solicitudes de Pago"
         app:titleTextColor="@android:color/white"
-        app:navigationIcon="?attr/homeAsUpIndicator"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:navigationIcon="@drawable/ic_arrow_back_white_24dp"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <LinearLayout
         android:id="@+id/header_container"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="12dp"
-        app:layout_constraintTop_toBottomOf="@id/toolbar_reports"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        android:paddingHorizontal="24dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="16dp"
+        app:layout_constraintTop_toBottomOf="@id/toolbar_reports">
 
         <TextView
             android:id="@+id/text_pending_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
+            tools:text="Tienes 3 solicitudes pendientes"
+            android:textSize="20sp"
             android:textStyle="bold"
-            android:textColor="@color/black"
-            tools:text="Tienes 3 solicitudes de pago pendientes."/>
+            android:textColor="#311B92"/>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Revisa y valida los pagos manuales reportados por tus inquilinos."
+            android:text="Valida los pagos reportados por tus inquilinos."
             android:textSize="14sp"
             android:textColor="#757575"
             android:layout_marginTop="4dp"/>
-
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
@@ -66,15 +63,22 @@
 
     <TextView
         android:id="@+id/text_no_reports"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="¡Felicidades! No tienes pagos pendientes de aprobación."
-        android:textSize="16sp"
-        android:textColor="#757575"
+        android:text="¡Todo al día!\nNo tienes pagos pendientes de revisión."
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#4CAF50"
+        android:textAlignment="center"
         android:visibility="gone"
+        android:drawableTop="@drawable/ic_add_circle_24"
+        android:drawablePadding="16dp"
+        android:drawableTint="#4CAF50"
+        android:layout_marginHorizontal="32dp"
         app:layout_constraintTop_toBottomOf="@id/header_container"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="40dp"/>
+        tools:visibility="visible"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

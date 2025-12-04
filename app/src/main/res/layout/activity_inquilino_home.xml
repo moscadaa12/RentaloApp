@@ -6,7 +6,7 @@
     android:id="@+id/main_inquilino_home"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
+    android:background="#F5F5F5"
     tools:context=".InquilinoHomeActivity">
 
     <TextView
@@ -14,38 +14,59 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="24dp"
-        android:layout_marginTop="56dp"
-        android:layout_marginEnd="24dp"
+        android:layout_marginTop="68dp"
+        android:layout_marginEnd="16dp"
         android:text="¡Hola, Inquilino!"
-        android:textSize="32sp"
+        android:textColor="#212121"
+        android:textSize="28sp"
         android:textStyle="bold"
-        android:textColor="@color/black"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/card_avatar"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        tools:text="¡Hola, Sandra Rivas!" />
+        tools:text="¡Hola, Sandra!" />
 
     <TextView
         android:id="@+id/text_status_subtitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="24dp"
-        android:text="Revisa tu estado de alquiler actual."
-        android:textSize="16sp"
+        android:layout_marginTop="12dp"
+        android:text="Bienvenido a tu hogar."
         android:textColor="#757575"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        android:textSize="14sp"
+        app:layout_constraintEnd_toEndOf="@+id/text_greeting_inquilino"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="@+id/text_greeting_inquilino"
         app:layout_constraintTop_toBottomOf="@id/text_greeting_inquilino" />
 
     <androidx.cardview.widget.CardView
+        android:id="@+id/card_avatar"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginEnd="24dp"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="0dp"
+        app:cardBackgroundColor="#E0E0E0"
+        app:layout_constraintBottom_toBottomOf="@+id/text_status_subtitle"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/text_greeting_inquilino">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:src="@drawable/ic_person_black_24dp"
+            android:padding="10dp"
+            app:tint="#757575" />
+    </androidx.cardview.widget.CardView>
+
+    <com.google.android.material.card.MaterialCardView
         android:id="@+id/card_rental_status"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="24dp"
         android:layout_marginTop="32dp"
         app:cardBackgroundColor="#5E35B1"
-        app:cardCornerRadius="16dp"
+        app:cardCornerRadius="24dp"
         app:cardElevation="8dp"
         android:clickable="true"
         android:focusable="true"
@@ -54,50 +75,95 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/text_status_subtitle">
 
-        <LinearLayout
+        <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="24dp">
+
+            <ImageView
+                android:layout_width="126dp"
+                android:layout_height="103dp"
+                android:layout_alignParentEnd="true"
+                android:layout_marginEnd="20dp"
+                android:contentDescription="Icono calendario"
+                android:src="@drawable/ic_event_note_black_24dp"
+                app:tint="#33FFFFFF" />
 
             <TextView
+                android:id="@+id/lbl_next_payment"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Tu próxima renta vence en:"
-                android:textColor="#CFBFFF"
-                android:textSize="16sp"
-                android:layout_marginBottom="4dp"/>
+                android:text="Tu próxima renta vence"
+                android:textColor="#D1C4E9"
+                android:textSize="14sp"
+                android:layout_marginBottom="8dp"/>
 
             <TextView
                 android:id="@+id/text_due_date"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="3 Días (Día 5 de cada mes)"
+                android:layout_below="@id/lbl_next_payment"
+                android:text="Calculando..."
                 android:textColor="@android:color/white"
-                android:textSize="28sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-    </androidx.cardview.widget.CardView>
+                android:textSize="26sp"
+                android:textStyle="bold"
+                android:layout_marginEnd="60dp"/>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_buscar_cuartos"
+            <com.google.android.material.button.MaterialButton
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/text_due_date"
+                android:layout_marginTop="16dp"
+                android:text="Pagar Ahora"
+                android:textColor="#5E35B1"
+                android:textSize="12sp"
+                app:cornerRadius="12dp"
+                app:backgroundTint="@android:color/white"
+                android:minHeight="40dp"
+                android:clickable="false" />
+        </RelativeLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/lbl_actions"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Acciones Rápidas"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#424242"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="32dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/card_rental_status"/>
+
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
         android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="56dp"
-        android:backgroundTint="#00BCD4"
-        app:icon="@drawable/ic_search_24"
-        app:iconGravity="textStart"
-        app:cornerRadius="12dp"
-        android:minHeight="55dp"
-        android:paddingVertical="14dp"
-        android:text="Buscar Otras Habitaciones"
-        android:textSize="16sp"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="2dp"
+        app:cardBackgroundColor="@android:color/white"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/card_rental_status"
-        tools:ignore="HardcodedText" />
+        app:layout_constraintTop_toBottomOf="@id/lbl_actions">
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_buscar_cuartos"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:background="@android:color/transparent"
+            android:text="Buscar Otras Habitaciones"
+            android:textColor="#0097A7"
+            android:textSize="16sp"
+            android:textAlignment="textStart"
+            android:paddingStart="24dp"
+            app:icon="@drawable/ic_search_24"
+            app:iconTint="#0097A7"
+            app:iconGravity="textStart"
+            app:iconPadding="16dp"/>
+    </com.google.android.material.card.MaterialCardView>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation_inquilino"
@@ -109,8 +175,8 @@
         app:menu="@menu/bottom_nav_menu_inquilino"
         app:labelVisibilityMode="labeled"
         android:background="@android:color/white"
-        android:elevation="8dp"
-        app:itemIconTint="@color/bottom_nav_item_color"
-        app:itemTextColor="@color/bottom_nav_item_color"/>
+        app:itemIconTint="#5E35B1"
+        app:itemTextColor="#5E35B1"
+        android:elevation="16dp"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
