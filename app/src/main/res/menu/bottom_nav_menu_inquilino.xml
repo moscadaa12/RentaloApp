@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/nav_home_inquilino"
+        android:icon="@drawable/ic_home_24"
+        android:title="Inicio" />
+
+    <item
+        android:id="@+id/nav_calendar_inquilino"
+        android:icon="@drawable/ic_calendar_24"
+        android:title="Pagos" />
+
+    <item
+        android:id="@+id/nav_chat_inquilino"
+        android:icon="@drawable/ic_chat_24"
+        android:title="Chat" />
+
+    <item
+        android:id="@+id/nav_profile_inquilino"
+        android:icon="@drawable/ic_person_circle_24"
+        android:title="Perfil" />
+
+</menu>

@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">RentaloFinal</string>
+
+    <string-array name="roles_array">
+        <item>Selecciona tu rol</item>
+        <item>Propietario</item>
+        <item>Inquilino</item>
+    </string-array>
+
+    <string-array name="calendar_weekdays">
+        <item>D</item>
+        <item>L</item>
+        <item>M</item>
+        <item>M</item>
+        <item>J</item>
+        <item>V</item>
+        <item>S</item>
+    </string-array>
+</resources>

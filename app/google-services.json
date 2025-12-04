@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "965291935826",
+    "project_id": "rentalofinal",
+    "storage_bucket": "rentalofinal.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:965291935826:android:24c8479d70383101dfb78b",
+        "android_client_info": {
+          "package_name": "com.example.rentalofinal"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC5ZibiWdKcrV1fBO1I_qsKsAnrf2K_VmI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
