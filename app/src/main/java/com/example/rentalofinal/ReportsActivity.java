@@ -126,11 +126,18 @@ public class ReportsActivity extends AppCompatActivity implements OnValidationLi
     // IMPLEMENTACIÓN DE LA INTERFAZ REPORTSADAPTER.OnValidationListener (Transacciones)
     // ----------------------------------------------------------------------------------
 
-    @Override
-    public void onAcceptPayment(String requestId, String roomId, String tenantId, double amount) { // 🛑 IDs ahora son String
+    // ----------------------------------------------------------------------------------
+    // IMPLEMENTACIÓN DE LA INTERFAZ REPORTSADAPTER.OnValidationListener
+    // ----------------------------------------------------------------------------------
 
-        // 🛑 REEMPLAZO: Llamada asíncrona a Firestore
-        firestoreManager.updatePaymentRequestStatus(requestId, "ACEPTADO", new FirestoreCallback() {
+    @Override
+    public void onAcceptPayment(String requestId, String roomId, String tenantId, double amount) {
+
+        // 1. Mensaje personalizado para el inquilino
+        String message = "Tu pago de S/ " + amount + " ha sido ACEPTADO y confirmado.";
+
+        // 2. Llamada al método combinado (Actualizar + Notificar)
+        firestoreManager.updatePaymentRequestAndNotify(requestId, tenantId, "ACEPTADO", message, new FirestoreManager.FirestoreCallback() {
             @Override
             public void onUserExists(boolean exists, String userId, String userRole) {}
             @Override
@@ -138,27 +145,26 @@ public class ReportsActivity extends AppCompatActivity implements OnValidationLi
 
             @Override
             public void onSuccess(boolean success) {
-                if (success) {
-                    Toast.makeText(ReportsActivity.this, String.format("Pago #%s de S/%.2f ACEPTADO.", requestId, amount), Toast.LENGTH_LONG).show();
-                    loadPendingRequests();
-                } else {
-                    Toast.makeText(ReportsActivity.this, "Error al ACEPTAR el pago. Vuelva a intentar.", Toast.LENGTH_SHORT).show();
-                }
+                Toast.makeText(ReportsActivity.this, "Pago aceptado y notificación enviada.", Toast.LENGTH_SHORT).show();
+                loadPendingRequests(); // Recargar la lista para quitar el ítem
             }
 
             @Override
             public void onFailure(Exception e) {
-                Log.e("Firebase", "Error aceptar pago: " + e.getMessage());
-                Toast.makeText(ReportsActivity.this, "Error de conexión/DB.", Toast.LENGTH_SHORT).show();
+                Log.e("Firebase", "Error al procesar aceptación: " + e.getMessage());
+                Toast.makeText(ReportsActivity.this, "Error al procesar la solicitud.", Toast.LENGTH_SHORT).show();
             }
         });
     }
 
     @Override
-    public void onRejectPayment(String requestId) { // 🛑 ID ahora es String
+    public void onRejectPayment(String requestId, String tenantId) { // 🛑 Ahora recibe tenantId gracias al cambio en el Adapter
 
-        // 🛑 REEMPLAZO: Llamada asíncrona a Firestore
-        firestoreManager.updatePaymentRequestStatus(requestId, "RECHAZADO", new FirestoreCallback() {
+        // 1. Mensaje personalizado para el inquilino
+        String message = "Tu solicitud de pago fue RECHAZADA. Por favor contacta al propietario.";
+
+        // 2. Llamada al método combinado
+        firestoreManager.updatePaymentRequestAndNotify(requestId, tenantId, "RECHAZADO", message, new FirestoreManager.FirestoreCallback() {
             @Override
             public void onUserExists(boolean exists, String userId, String userRole) {}
             @Override
@@ -166,18 +172,14 @@ public class ReportsActivity extends AppCompatActivity implements OnValidationLi
 
             @Override
             public void onSuccess(boolean success) {
-                if (success) {
-                    Toast.makeText(ReportsActivity.this, String.format("Pago #%s RECHAZADO.", requestId), Toast.LENGTH_LONG).show();
-                    loadPendingRequests();
-                } else {
-                    Toast.makeText(ReportsActivity.this, "Error al RECHAZAR el pago. Vuelva a intentar.", Toast.LENGTH_SHORT).show();
-                }
+                Toast.makeText(ReportsActivity.this, "Pago rechazado y notificación enviada.", Toast.LENGTH_SHORT).show();
+                loadPendingRequests(); // Recargar la lista
             }
 
             @Override
             public void onFailure(Exception e) {
-                Log.e("Firebase", "Error rechazar pago: " + e.getMessage());
-                Toast.makeText(ReportsActivity.this, "Error de conexión/DB.", Toast.LENGTH_SHORT).show();
+                Log.e("Firebase", "Error al procesar rechazo: " + e.getMessage());
+                Toast.makeText(ReportsActivity.this, "Error al procesar la solicitud.", Toast.LENGTH_SHORT).show();
             }
         });
     }

@@ -113,6 +113,13 @@ public class FirestoreManager {
         void onDebtorsLoaded(ArrayList<Debtor> debtors);
         void onFailure(Exception e);
     }
+
+    // 🆕 Interfaz para devolver el total de ingresos
+    public interface IncomeCallback {
+        void onIncomeCalculated(double totalAmount);
+        void onFailure(Exception e);
+    }
+
     // Constructor de la clase
     public FirestoreManager() {
         db = FirebaseFirestore.getInstance();
@@ -487,17 +494,16 @@ public class FirestoreManager {
                 });
     }
 
-    // ---------------------- 🗓️ MÉTODOS DE CALENDARIO Y PAGO ----------------------------
+    // ---------------------- MÉTODOS CALENDARIO INQUILINO ----------------------
 
     /**
-     * 🔎 Reemplaza: DatabaseHelper.getPaymentsOwedByTenant(int dayOfMonth, long tenantId)
+     * 3. Obtiene los detalles de pago para el inquilino en un día específico.
      */
     public void getPaymentsOwedByTenant(int dayOfMonth, String tenantId, TenantPaymentsCallback callback) {
 
-        // 1. Consulta Inicial: Buscar habitaciones que paga el inquilino en ese día
+        // 1. Buscamos habitaciones donde esté este inquilino
         roomsCollection
                 .whereEqualTo("tenantId", tenantId)
-                .whereEqualTo("paymentDay", dayOfMonth)
                 .get()
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful() && !task.getResult().isEmpty()) {
@@ -506,29 +512,37 @@ public class FirestoreManager {
                         final int totalRooms = task.getResult().size();
                         final int[] completedQueries = {0};
 
+                        boolean foundForDay = false;
+
                         for (DocumentSnapshot roomDoc : task.getResult()) {
                             Room room = roomDoc.toObject(Room.class);
-                            if (room == null || room.getPropertyId() == null) {
+
+                            // FILTRO JAVA: Verificamos si hoy es el día de pago
+                            if (room == null || room.getPropertyId() == null || room.getPaymentDay() != dayOfMonth) {
                                 completedQueries[0]++;
+                                if (completedQueries[0] == totalRooms && !foundForDay) {
+                                    callback.onPaymentsLoaded(new ArrayList<>());
+                                }
                                 continue;
                             }
 
-                            // 2. Consulta Anidada: Buscar la Propiedad para obtener el dueño (T2)
+                            foundForDay = true;
+
+                            // 2. Buscar la Propiedad (Para saber a quién pagar)
                             propertiesCollection.document(room.getPropertyId()).get()
                                     .addOnSuccessListener(propertyDoc -> {
                                         String ownerId = propertyDoc.getString("userId");
                                         String propertyAddress = propertyDoc.getString("address");
 
-                                        // 3. Consulta Anidada: Buscar el Dueño para obtener Contacto (T3)
+                                        // 3. Buscar al Dueño (Para obtener nombre y teléfono)
                                         if (ownerId != null) {
                                             usersCollection.document(ownerId).get()
                                                     .addOnSuccessListener(ownerDoc -> {
                                                         String ownerName = ownerDoc.getString("fullName");
                                                         String ownerPhone = ownerDoc.getString("phone");
 
-                                                        // 4. Construir el objeto final
                                                         TenantPaymentDetail detail = new TenantPaymentDetail(
-                                                                room.getId(), // Contract ID (Room ID)
+                                                                room.getId(),
                                                                 ownerName,
                                                                 ownerPhone,
                                                                 room.getRentPrice(),
@@ -543,22 +557,16 @@ public class FirestoreManager {
                                                     })
                                                     .addOnFailureListener(e -> {
                                                         completedQueries[0]++;
-                                                        if (completedQueries[0] == totalRooms) {
-                                                            callback.onPaymentsLoaded(payments);
-                                                        }
+                                                        if (completedQueries[0] == totalRooms) callback.onPaymentsLoaded(payments);
                                                     });
                                         } else {
                                             completedQueries[0]++;
-                                            if (completedQueries[0] == totalRooms) {
-                                                callback.onPaymentsLoaded(payments);
-                                            }
+                                            if (completedQueries[0] == totalRooms) callback.onPaymentsLoaded(payments);
                                         }
                                     })
                                     .addOnFailureListener(e -> {
                                         completedQueries[0]++;
-                                        if (completedQueries[0] == totalRooms) {
-                                            callback.onPaymentsLoaded(payments);
-                                        }
+                                        if (completedQueries[0] == totalRooms) callback.onPaymentsLoaded(payments);
                                     });
                         }
                     } else if (task.isSuccessful()) {
@@ -905,55 +913,61 @@ public class FirestoreManager {
                     }
                 });
     }
+    // ---------------------- MÉTODOS CALENDARIO PROPIETARIO ----------------------
+
     /**
-     * 🔎 Reemplaza: DatabaseHelper.getActivePaymentDays(long ownerId)
-     * Obtiene una lista de los días del mes en que hay pagos programados para el dueño.
+     * 1. Obtiene los días del mes marcados con punto en el calendario (Días de cobro).
      */
     public void getActivePaymentDays(String ownerId, PaymentDaysCallback callback) {
-
-        // 1. Consulta Inicial: Obtener IDs de Propiedades del Dueño
+        // 1. Obtener Propiedades del Dueño
         propertiesCollection
                 .whereEqualTo("userId", ownerId)
                 .get()
                 .addOnCompleteListener(task -> {
-                    if (task.isSuccessful() && !task.getResult().isEmpty()) {
+                    if (task.isSuccessful()) {
                         ArrayList<String> ownerPropertyIds = new ArrayList<>();
                         for (DocumentSnapshot doc : task.getResult()) {
                             ownerPropertyIds.add(doc.getId());
                         }
 
-                        // 2. Consulta Anidada: Buscar días de pago en Habitaciones de esas Propiedades
-                        roomsCollection
-                                .whereIn("propertyId", ownerPropertyIds)
-                                .whereNotEqualTo("tenantId", "-1") // Solo habitaciones ocupadas
-                                .get()
-                                .addOnCompleteListener(roomsTask -> {
-                                    if (roomsTask.isSuccessful()) {
-                                        ArrayList<Integer> paymentDays = new ArrayList<>();
-                                        for (DocumentSnapshot roomDoc : roomsTask.getResult()) {
-                                            Long day = roomDoc.getLong("paymentDay");
-                                            if (day != null && day >= 1 && day <= 31 && !paymentDays.contains(day.intValue())) {
-                                                paymentDays.add(day.intValue());
+                        // 2. Buscar habitaciones en esas propiedades
+                        // NOTA: Traemos todas y filtramos en código para evitar errores de índice
+                        if (!ownerPropertyIds.isEmpty()) {
+                            roomsCollection
+                                    .whereIn("propertyId", ownerPropertyIds)
+                                    .get()
+                                    .addOnCompleteListener(roomsTask -> {
+                                        if (roomsTask.isSuccessful()) {
+                                            ArrayList<Integer> paymentDays = new ArrayList<>();
+                                            for (DocumentSnapshot roomDoc : roomsTask.getResult()) {
+                                                Room room = roomDoc.toObject(Room.class);
+                                                // FILTRO JAVA: Solo habitaciones ocupadas
+                                                if (room != null && room.getTenantId() != null && !room.getTenantId().equals("-1")) {
+                                                    Long day = roomDoc.getLong("paymentDay");
+                                                    if (day != null && day >= 1 && day <= 31 && !paymentDays.contains(day.intValue())) {
+                                                        paymentDays.add(day.intValue());
+                                                    }
+                                                }
                                             }
+                                            callback.onDaysLoaded(paymentDays);
+                                        } else {
+                                            callback.onFailure(roomsTask.getException());
                                         }
-                                        callback.onDaysLoaded(paymentDays);
-                                    } else {
-                                        callback.onFailure(roomsTask.getException());
-                                    }
-                                });
+                                    });
+                        } else {
+                            callback.onDaysLoaded(new ArrayList<>());
+                        }
                     } else {
-                        callback.onDaysLoaded(new ArrayList<>());
+                        callback.onFailure(task.getException());
                     }
                 });
     }
 
     /**
-     * 🔎 Reemplaza: DatabaseHelper.getPaymentsForDay(int dayOfMonth, long ownerId)
-     * Obtiene los deudores (inquilinos) que tienen fecha de pago ese día. (Triple JOIN)
+     * 2. Obtiene la lista de deudores al hacer clic en un día específico.
      */
     public void getPaymentsForDay(int dayOfMonth, String ownerId, DebtorsCallback callback) {
-
-        // 1. Obtener Propiedades del Dueño (Para Filtrado)
+        // 1. Obtener Propiedades
         propertiesCollection
                 .whereEqualTo("userId", ownerId)
                 .get()
@@ -968,18 +982,24 @@ public class FirestoreManager {
                         return;
                     }
 
-                    // 2. Buscar Habitaciones Ocupadas con ese Día de Pago (JOIN ROOMS)
+                    // 2. Buscar Habitaciones con ese día de pago
                     roomsCollection
                             .whereIn("propertyId", propertyIds)
-                            .whereEqualTo("paymentDay", dayOfMonth)
-                            .whereNotEqualTo("tenantId", "-1")
                             .get()
                             .addOnSuccessListener(roomsSnapshot -> {
                                 ArrayList<String> tenantIds = new ArrayList<>();
+                                Map<String, Room> tenantIdToRoomMap = new HashMap<>();
+
                                 for (DocumentSnapshot doc : roomsSnapshot.getDocuments()) {
-                                    String tenantId = doc.getString("tenantId");
-                                    if (tenantId != null && !tenantId.equals("-1")) {
-                                        tenantIds.add(tenantId);
+                                    Room room = doc.toObject(Room.class);
+
+                                    // FILTRO JAVA: Coincidir día y que esté ocupado
+                                    if (room != null && room.getPaymentDay() == dayOfMonth &&
+                                            room.getTenantId() != null && !room.getTenantId().equals("-1")) {
+
+                                        room.setId(doc.getId());
+                                        tenantIds.add(room.getTenantId());
+                                        tenantIdToRoomMap.put(room.getTenantId(), room);
                                     }
                                 }
 
@@ -988,36 +1008,137 @@ public class FirestoreManager {
                                     return;
                                 }
 
-                                // 3. Obtener Detalles de los Inquilinos (JOIN USERS)
-                                // NOTA: whereIn tiene límite de 10 elementos. Simplificamos asumiendo < 10.
+                                // 3. Obtener Nombres de los Inquilinos
                                 usersCollection
                                         .whereIn("userId", tenantIds)
                                         .get()
                                         .addOnSuccessListener(usersSnapshot -> {
-
-                                            // Mapeo de Room -> User para obtener la lista final de Debtor
                                             ArrayList<Debtor> debtors = new ArrayList<>();
 
-                                            for (DocumentSnapshot roomDoc : roomsSnapshot.getDocuments()) {
-                                                Room room = roomDoc.toObject(Room.class);
-                                                if (room == null) continue;
+                                            for (DocumentSnapshot userDoc : usersSnapshot.getDocuments()) {
+                                                String currentTenantId = userDoc.getString("userId");
+                                                Room room = tenantIdToRoomMap.get(currentTenantId);
 
-                                                for (DocumentSnapshot userDoc : usersSnapshot.getDocuments()) {
-                                                    if (userDoc.getString("userId").equals(room.getTenantId())) {
-                                                        // Creamos el objeto Debtor
-                                                        String debtorName = userDoc.getString("fullName") + " (Habitación: " + room.getNameNumber() + ")";
+                                                if (room != null) {
+                                                    String debtorName = userDoc.getString("fullName") + " (Hab: " + room.getNameNumber() + ")";
 
-                                                        debtors.add(new Debtor(
-                                                                debtorName,
-                                                                room.getRentPrice(),
-                                                                userDoc.getString("phone"),
-                                                                "N/A" // OwnerName se deja N/A ya que el dueño es quien está logueado
-                                                        ));
-                                                        break;
-                                                    }
+                                                    debtors.add(new Debtor(
+                                                            debtorName,
+                                                            room.getRentPrice(),
+                                                            userDoc.getString("phone"),
+                                                            "N/A"
+                                                    ));
                                                 }
                                             }
                                             callback.onDebtorsLoaded(debtors);
+                                        })
+                                        .addOnFailureListener(callback::onFailure);
+                            })
+                            .addOnFailureListener(callback::onFailure);
+                })
+                .addOnFailureListener(callback::onFailure);
+    }
+
+
+    /**
+     * Obtiene el ID de la habitación ocupada por un inquilino.
+     * Usamos el callback onUserExists para devolver el ID en el parámetro 'userId'.
+     */
+    public void getRoomIdByTenantId(String tenantId, final FirestoreCallback callback) {
+        roomsCollection
+                .whereEqualTo("tenantId", tenantId)
+                .limit(1)
+                .get()
+                .addOnSuccessListener(queryDocumentSnapshots -> {
+                    if (!queryDocumentSnapshots.isEmpty()) {
+                        String roomId = queryDocumentSnapshots.getDocuments().get(0).getId();
+                        // Pasamos el roomId en el primer parámetro de String
+                        callback.onUserExists(true, roomId, null);
+                    } else {
+                        callback.onUserExists(false, null, null);
+                    }
+                })
+                .addOnFailureListener(callback::onFailure);
+    }
+    /**
+     * Actualiza el estado del pago Y envía una notificación al inquilino.
+     */
+    public void updatePaymentRequestAndNotify(String requestId, String tenantId, String newStatus, String notificationMessage, FirestoreCallback callback) {
+
+        // 1. Actualizar el estado en la colección de pagos
+        paymentRequestsCollection.document(requestId)
+                .update("status", newStatus)
+                .addOnSuccessListener(aVoid -> {
+
+                    // 2. SI TIENE ÉXITO: Actualizar el mensaje en el perfil del inquilino
+                    usersCollection.document(tenantId)
+                            .update("notifMessage", notificationMessage)
+                            .addOnSuccessListener(aVoid2 -> callback.onSuccess(true))
+                            .addOnFailureListener(e -> {
+                                // Se actualizó el pago pero falló la notificación (raro, pero posible)
+                                callback.onSuccess(true);
+                            });
+                })
+                .addOnFailureListener(e -> callback.onFailure(e));
+    }
+    // ---------------------- 💰 MÉTODOS DE FINANZAS ----------------------------
+
+    /**
+     * Calcula la suma de todos los pagos "ACEPTADO" del mes actual para un propietario.
+     */
+    @RequiresApi(api = Build.VERSION_CODES.O)
+    public void calculateMonthlyIncome(String ownerId, IncomeCallback callback) {
+
+        // 1. Obtener fecha actual para filtrar (Formato: yyyy-MM)
+        String currentMonthPrefix = java.time.LocalDate.now().toString().substring(0, 7); // Ej: "2025-12"
+
+        // 2. Obtener Propiedades del dueño
+        propertiesCollection.whereEqualTo("userId", ownerId).get()
+                .addOnSuccessListener(propSnap -> {
+                    List<String> propertyIds = new ArrayList<>();
+                    for (DocumentSnapshot doc : propSnap.getDocuments()) propertyIds.add(doc.getId());
+
+                    if (propertyIds.isEmpty()) {
+                        callback.onIncomeCalculated(0.0);
+                        return;
+                    }
+
+                    // 3. Obtener Habitaciones de esas propiedades
+                    roomsCollection.whereIn("propertyId", propertyIds).get()
+                            .addOnSuccessListener(roomSnap -> {
+                                List<String> roomIds = new ArrayList<>();
+                                for (DocumentSnapshot doc : roomSnap.getDocuments()) roomIds.add(doc.getId());
+
+                                if (roomIds.isEmpty()) {
+                                    callback.onIncomeCalculated(0.0);
+                                    return;
+                                }
+
+                                // 4. Obtener Pagos ACEPTADOS
+                                // Nota: Traemos todos los aceptados y filtramos por Room y Fecha en Java
+                                // para evitar limitaciones de consultas compuestas complejas.
+                                paymentRequestsCollection
+                                        .whereEqualTo("status", "ACEPTADO")
+                                        .get()
+                                        .addOnSuccessListener(paymentSnap -> {
+                                            double totalIncome = 0.0;
+
+                                            for (DocumentSnapshot doc : paymentSnap.getDocuments()) {
+                                                String pRoomId = doc.getString("roomId");
+                                                String pDate = doc.getString("dateRequested");
+                                                Double pAmount = doc.getDouble("amount");
+
+                                                // CONDICIONES:
+                                                // 1. Que el pago sea de una de MIS habitaciones
+                                                // 2. Que la fecha contenga el mes actual (Ej: "2025-12-04" contiene "2025-12")
+                                                if (pRoomId != null && roomIds.contains(pRoomId) &&
+                                                        pDate != null && pDate.startsWith(currentMonthPrefix) &&
+                                                        pAmount != null) {
+
+                                                    totalIncome += pAmount;
+                                                }
+                                            }
+                                            callback.onIncomeCalculated(totalIncome);
                                         })
                                         .addOnFailureListener(callback::onFailure);
                             })

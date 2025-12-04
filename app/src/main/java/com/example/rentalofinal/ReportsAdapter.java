@@ -1,4 +1,4 @@
-package com.example.rentalofinal; // 🛑 PAQUETE MIGRADO
+package com.example.rentalofinal;
 
 import android.content.Context;
 import android.view.LayoutInflater;
@@ -12,8 +12,6 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
-// Asume que PaymentRequest.java ya está en com.example.rentalofinal (y usa String IDs)
-
 public class ReportsAdapter extends RecyclerView.Adapter<ReportsAdapter.ReportViewHolder> {
 
     private final Context context;
@@ -21,11 +19,12 @@ public class ReportsAdapter extends RecyclerView.Adapter<ReportsAdapter.ReportVi
     private final OnValidationListener listener;
     private static final DecimalFormat CURRENCY_FORMAT = new DecimalFormat("S/ #,##0.00");
 
-    // Interfaz actualizada para manejar los clics de Aceptar/Rechazar en la Activity
+    // Interfaz actualizada para manejar los clics
     public interface OnValidationListener {
-        // 🛑 AJUSTE DE TIPOS: Todos los IDs son ahora String
         void onAcceptPayment(String requestId, String roomId, String tenantId, double amount);
-        void onRejectPayment(String requestId);
+
+        // 🛑 CORRECCIÓN AQUÍ: Ahora acepta dos Strings (requestId y tenantId)
+        void onRejectPayment(String requestId, String tenantId);
     }
 
     public ReportsAdapter(Context context, OnValidationListener listener) {
@@ -51,7 +50,6 @@ public class ReportsAdapter extends RecyclerView.Adapter<ReportsAdapter.ReportVi
         PaymentRequest request = requestList.get(position);
 
         // 1. Llenar la información del Inquilino y Habitación
-        // 🛑 USO DE GETTERS: Aseguramos que los campos se lean correctamente.
         String info = String.format("%s (Habitación %s)", request.getTenantName(), request.getRoomNumber());
         holder.tenantInfoTextView.setText(info);
 
@@ -59,9 +57,7 @@ public class ReportsAdapter extends RecyclerView.Adapter<ReportsAdapter.ReportVi
         holder.amountTextView.setText(CURRENCY_FORMAT.format(request.getAmount()));
         holder.dateRequestedTextView.setText("Fecha de solicitud: " + request.getDateRequested());
 
-        // 3. Configurar Listeners para Aceptar/Rechazar
-        // 🛑 AJUSTE CRÍTICO: Pasamos los IDs como String
-
+        // 3. Configurar Listeners y pasar IDs como String
         final String requestId = request.getId();
         final String roomId = request.getRoomId();
         final String tenantId = request.getTenantId();
@@ -75,7 +71,8 @@ public class ReportsAdapter extends RecyclerView.Adapter<ReportsAdapter.ReportVi
 
         holder.rejectButton.setOnClickListener(v -> {
             if (listener != null) {
-                listener.onRejectPayment(requestId);
+                // 🛑 Ahora esto coincide con la interfaz corregida arriba
+                listener.onRejectPayment(requestId, tenantId);
             }
         });
     }
@@ -85,7 +82,7 @@ public class ReportsAdapter extends RecyclerView.Adapter<ReportsAdapter.ReportVi
         return requestList.size();
     }
 
-    // ViewHolder interno (Se mantiene)
+    // ViewHolder interno
     public static class ReportViewHolder extends RecyclerView.ViewHolder {
         TextView tenantInfoTextView;
         TextView amountTextView;

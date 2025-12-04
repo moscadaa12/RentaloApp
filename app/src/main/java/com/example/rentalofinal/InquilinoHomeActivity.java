@@ -1,6 +1,7 @@
-package com.example.rentalofinal; // <-- Usando tu paquete de destino
+package com.example.rentalofinal; // <-- Tu paquete
 
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -9,6 +10,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
 import androidx.core.view.ViewCompat;
@@ -23,15 +25,13 @@ import java.time.temporal.ChronoUnit;
 // Importaciones de FirestoreManager y Callbacks
 import com.example.rentalofinal.FirestoreManager;
 import com.example.rentalofinal.FirestoreManager.TenantContractCallback;
-
+import com.example.rentalofinal.FirestoreManager.UserCallback; // 🛑 IMPORTACIÓN NUEVA
 
 public class InquilinoHomeActivity extends AppCompatActivity {
 
-    // 1. 🛑 REEMPLAZO: Cambiamos long a String y DatabaseHelper a FirestoreManager
     private String currentUserId = "-1";
     private FirestoreManager firestoreManager;
 
-    // ... (otras vistas y variables se mantienen) ...
     private TextView greetingTextView;
     private Button btnBuscarCuartos;
     private TextView dueDateTextView;
@@ -48,31 +48,31 @@ public class InquilinoHomeActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_inquilino_home);
 
-        // 2. Inicialización de FirestoreManager
+        // Inicialización de FirestoreManager
         firestoreManager = new FirestoreManager();
 
-        // 3. Inicialización de Vistas (Se mantiene)
+        // Inicialización de Vistas
         greetingTextView = findViewById(R.id.text_greeting_inquilino);
         bottomNavigationView = findViewById(R.id.bottom_navigation_inquilino);
         btnBuscarCuartos = findViewById(R.id.btn_buscar_cuartos);
         dueDateTextView = findViewById(R.id.text_due_date);
         cardRentalStatus = findViewById(R.id.card_rental_status);
 
-        // Configuración de Insets (Se mantiene)
+        // Configuración de Insets
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main_inquilino_home), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
 
-        // 4. Obtener el ID del inquilino logueado
+        // Obtener el ID del inquilino logueado
         Bundle extras = getIntent().getExtras();
         if (extras != null) {
-            // 🛑 AJUSTE DE TIPO: Leemos el ID como String
-            currentUserId = extras.getString("USER_ID", "-1");
+            currentUserId = extras.getString("USER_ID");
+            if (currentUserId == null) currentUserId = "-1";
 
-            String userName = extras.getString("USER_NAME"); // Asumiendo que aún se pasa el nombre
-
+            // Asignación temporal del nombre si viene en el intent
+            String userName = extras.getString("USER_NAME");
             if (userName != null && !userName.isEmpty()) {
                 greetingTextView.setText("Hola, " + userName);
             } else {
@@ -83,22 +83,23 @@ public class InquilinoHomeActivity extends AppCompatActivity {
             currentUserId = "-1";
         }
 
-        // 5. Cargar y guardar el estado de la renta (Ahora Asíncrono)
+        // 🛑 NUEVO: Cargar el nombre real desde la base de datos
+        loadUserName();
+
+        // Cargar estado de la renta
         loadRentalStatus();
 
-        // 6. Listeners (Se mantienen, solo asegúrate de que el Intent use el ID String)
-
+        // Listeners
         if (btnBuscarCuartos != null) {
             btnBuscarCuartos.setOnClickListener(v -> {
                 Intent searchIntent = new Intent(InquilinoHomeActivity.this, SearchActivity.class);
-                searchIntent.putExtra("USER_ID", currentUserId); // Pasar String ID
+                searchIntent.putExtra("USER_ID", currentUserId);
                 startActivity(searchIntent);
             });
         }
 
         if (cardRentalStatus != null) {
             cardRentalStatus.setOnClickListener(v -> {
-                // Solo navegamos si tenemos un monto y un día de pago válidos
                 if (currentRentAmount > 0.0 && effectivePaymentDay != -1) {
                     Intent paymentIntent = new Intent(InquilinoHomeActivity.this, PaymentActivity.class);
                     paymentIntent.putExtra("USER_ID", currentUserId);
@@ -111,15 +112,12 @@ public class InquilinoHomeActivity extends AppCompatActivity {
             });
         }
 
-        // 7. Configuración de la barra de navegación inferior (Se mantiene)
+        // Configuración de la barra de navegación
         bottomNavigationView.setSelectedItemId(R.id.nav_home_inquilino);
-
         bottomNavigationView.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
-
-            if (itemId == R.id.nav_home_inquilino) {
-                return true;
-            } else if (itemId == R.id.nav_calendar_inquilino) {
+            if (itemId == R.id.nav_home_inquilino) return true;
+            else if (itemId == R.id.nav_calendar_inquilino) {
                 Intent intent = new Intent(InquilinoHomeActivity.this, TenantCalendarActivity.class);
                 intent.putExtra("TENANT_ID", currentUserId);
                 startActivity(intent);
@@ -139,9 +137,27 @@ public class InquilinoHomeActivity extends AppCompatActivity {
         });
     }
 
-    // ---------------------------------------------------------------------
-    // 8. 🛑 REEMPLAZO CRÍTICO: loadRentalStatus ahora es asíncrono
-    // ---------------------------------------------------------------------
+    /**
+     * 🛑 NUEVO MÉTODO: Obtiene el nombre del usuario desde Firestore y actualiza el saludo.
+     */
+    private void loadUserName() {
+        if (currentUserId.equals("-1")) return;
+
+        firestoreManager.getUserDetailsById(currentUserId, new UserCallback() {
+            @Override
+            public void onUserLoaded(User user) {
+                if (user != null && user.getFullName() != null) {
+                    // Actualizamos el texto con el nombre real
+                    greetingTextView.setText("Hola, " + user.getFullName());
+                }
+            }
+
+            @Override
+            public void onFailure(Exception e) {
+                Log.e("Firebase", "Error al cargar nombre de inquilino: " + e.getMessage());
+            }
+        });
+    }
 
     private void loadRentalStatus() {
         if (currentUserId.equals("-1")) {
@@ -149,46 +165,34 @@ public class InquilinoHomeActivity extends AppCompatActivity {
             return;
         }
 
-        // 9. Llamada Asíncrona a Firebase
         firestoreManager.getTenantContractDetails(currentUserId, new TenantContractCallback() {
+            @RequiresApi(api = Build.VERSION_CODES.O)
             @Override
             public void onContractLoaded(double rentAmount, int paymentDay) {
-                // Éxito: Los datos han llegado
                 currentRentAmount = rentAmount;
                 effectivePaymentDay = paymentDay;
 
                 if (currentRentAmount > 0.0 && effectivePaymentDay != -1) {
-                    // 10. Actualizar la interfaz de usuario con la lógica de fecha
                     updateUIWithDueDate(effectivePaymentDay);
                 } else {
-                    // Contrato no encontrado o renta 0.0 (equivalente a ROOM_COL_6 = -1 en SQLite)
                     dueDateTextView.setText("No hay contrato activo.");
-                    Toast.makeText(InquilinoHomeActivity.this, "Actualmente no tienes una habitación asignada.", Toast.LENGTH_LONG).show();
                 }
             }
 
             @Override
             public void onFailure(Exception e) {
-                // Error de conexión o de Firebase
-                dueDateTextView.setText("Error al cargar estado de renta.");
+                dueDateTextView.setText("Error al cargar estado.");
                 Log.e("Firebase", "Error cargando contrato: " + e.getMessage());
-                Toast.makeText(InquilinoHomeActivity.this, "Error de conexión.", Toast.LENGTH_SHORT).show();
             }
         });
     }
 
-    /**
-     * Lógica de cálculo de fecha (extraída del método original para ser llamada en el callback)
-     */
+    @RequiresApi(api = Build.VERSION_CODES.O)
     private void updateUIWithDueDate(int targetDay) {
-
         try {
-            // Guardamos el día de pago efectivo en la variable de clase
             effectivePaymentDay = (targetDay < 1 || targetDay > 31) ? 5 : targetDay;
-
             LocalDate today = LocalDate.now();
             LocalDate nextDueDate;
-
             int currentDay = today.getDayOfMonth();
             int currentMonth = today.getMonthValue();
             int currentYear = today.getYear();
@@ -200,28 +204,20 @@ public class InquilinoHomeActivity extends AppCompatActivity {
                     nextDueDate = LocalDate.of(currentYear, currentMonth, targetDay).plusMonths(1);
                 }
             } catch (java.time.DateTimeException e) {
-                // Manejar meses con menos días (ej. febrero 30)
                 nextDueDate = LocalDate.of(currentYear, currentMonth, 1).plusMonths(1).withDayOfMonth(targetDay > 28 ? 1 : targetDay);
             }
 
             long daysRemaining = ChronoUnit.DAYS.between(today, nextDueDate);
-
             String dateText;
-            if (daysRemaining > 1) {
-                dateText = daysRemaining + " Días (Día " + targetDay + " de cada mes)";
-            } else if (daysRemaining == 1) {
-                dateText = "Mañana (Día " + targetDay + " de cada mes)";
-            } else if (daysRemaining == 0) {
-                dateText = "¡HOY! Pagar Ahora (Día " + targetDay + " de cada mes)";
-            } else {
-                dateText = "VENCIDO - Contactar a Propietario";
-            }
+            if (daysRemaining > 1) dateText = daysRemaining + " Días (Día " + targetDay + " de cada mes)";
+            else if (daysRemaining == 1) dateText = "Mañana (Día " + targetDay + " de cada mes)";
+            else if (daysRemaining == 0) dateText = "¡HOY! Pagar Ahora (Día " + targetDay + " de cada mes)";
+            else dateText = "VENCIDO - Contactar a Propietario";
 
             dueDateTextView.setText(dateText);
 
         } catch (Exception e) {
-            dueDateTextView.setText("Error al cargar estado de renta.");
-            Log.e("DUEDATE", "Error en cálculo de fecha: " + e.getMessage());
+            dueDateTextView.setText("Error al calcular fecha.");
         }
     }
 }

@@ -56,39 +56,45 @@ public class VerInquilinosActivity extends AppCompatActivity {
      * 4. 🛑 MÉTODO MIGRADO: Consulta la base de datos de Firestore para obtener inquilinos.
      */
     private void loadTenants() {
-        // Verificar si el ID del dueño es válido
-        if (ownerId.equals("-1")) {
-            Toast.makeText(this, "Error: Propietario no identificado (ID = -1).", Toast.LENGTH_LONG).show();
-            if (textNoTenants != null) textNoTenants.setVisibility(View.VISIBLE);
-            return;
-        }
-        Log.d("DEBUG", "Buscando inquilinos para Owner ID: " + ownerId);
+        Log.d("DEBUG_INQUILINOS", "1. Iniciando búsqueda para OwnerID: " + ownerId);
 
-        // Reemplazamos la llamada síncrona por la asíncrona a Firestore
-        firestoreManager.getOccupiedTenantsByOwner(ownerId, new TenantDetailsCallback() {
+        if (ownerId.equals("-1")) return;
+
+        firestoreManager.getOccupiedTenantsByOwner(ownerId, new FirestoreManager.TenantDetailsCallback() {
             @Override
             public void onTenantDetailsLoaded(ArrayList<TenantDetail> tenantList) {
-                if (tenantList.isEmpty()) {
-                    Toast.makeText(VerInquilinosActivity.this, "Aún no hay inquilinos asignados a ninguna habitación.", Toast.LENGTH_LONG).show();
-                    if (textNoTenants != null) textNoTenants.setVisibility(View.VISIBLE);
-                    if (recyclerView != null) recyclerView.setVisibility(View.GONE);
-                } else {
-                    if (textNoTenants != null) textNoTenants.setVisibility(View.GONE);
-                    if (recyclerView != null) recyclerView.setVisibility(View.VISIBLE);
+                // Log para confirmar que llegaron datos
+                Log.d("DEBUG_INQUILINOS", "2. Resultados encontrados: " + tenantList.size());
 
-                    // Crear el adaptador y enlazarlo
+                if (!tenantList.isEmpty()) {
+                    // CASO 1: ¡SÍ HAY INQUILINOS!
+
+                    // 1. Ocultar el mensaje de "No hay inquilinos"
+                    textNoTenants.setVisibility(View.GONE);
+
+                    // 2. Mostrar la lista
+                    recyclerView.setVisibility(View.VISIBLE);
+
+                    // 3. Configurar el adaptador con los datos que llegaron
                     adapter = new TenantAdapter(VerInquilinosActivity.this, tenantList);
-                    if (recyclerView != null) {
-                        recyclerView.setAdapter(adapter);
-                    }
+                    recyclerView.setAdapter(adapter);
+
+                } else {
+                    // CASO 2: LA LISTA ESTÁ VACÍA
+
+                    // 1. Mostrar mensaje de "No hay inquilinos"
+                    textNoTenants.setVisibility(View.VISIBLE);
+
+                    // 2. Ocultar la lista
+                    recyclerView.setVisibility(View.GONE);
+
+                    Toast.makeText(VerInquilinosActivity.this, "Aún no hay inquilinos asignados.", Toast.LENGTH_SHORT).show();
                 }
             }
 
             @Override
             public void onFailure(Exception e) {
-                Log.e("Firebase", "Error al cargar inquilinos: " + e.getMessage());
-                Toast.makeText(VerInquilinosActivity.this, "Error de conexión al cargar la lista de inquilinos.", Toast.LENGTH_LONG).show();
-                if (textNoTenants != null) textNoTenants.setVisibility(View.VISIBLE);
+                Log.e("DEBUG_INQUILINOS", "FALLO CRÍTICO: " + e.getMessage());
             }
         });
     }

@@ -1,10 +1,12 @@
 package com.example.rentalofinal; // <-- Usando tu paquete de destino
 
+import android.os.Build;
 import android.os.Bundle;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.view.ViewCompat;
@@ -34,6 +36,7 @@ public class PaymentActivity extends AppCompatActivity {
     // Formato para mostrar la moneda
     private static final DecimalFormat CURRENCY_FORMAT = new DecimalFormat("S/ #,##0.00");
 
+    @RequiresApi(api = Build.VERSION_CODES.O)
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -122,46 +125,80 @@ public class PaymentActivity extends AppCompatActivity {
     /**
      * 8. Lógica para registrar la solicitud de pago (usando el método ya migrado: recordPaymentRequest).
      */
+    // 1. Método principal: Busca la habitación y luego inicia el registro
+    @RequiresApi(api = Build.VERSION_CODES.O)
     private void recordPaymentRequest() {
+        if (currentUserId.equals("-1")) {
+            Toast.makeText(this, "Error: Usuario no identificado.", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-        // Obtener el ID de la habitación/contrato (Necesitamos un método para esto si no lo pasamos)
-        // Por simplicidad y para avanzar, asumiremos que ya tenemos el ID del contrato/room
-        // Para una implementación real, se debe obtener el roomId con el método getRoomIdByTenantId del Manager.
-        String dummyRoomId = "DUMMY_ROOM_ID_1"; // 🛑 NOTA: Esto debe ser reemplazado por la obtención real del Room ID.
-
+        // Primero obtenemos el monto para validarlo antes de llamar a la base de datos
         double amount = 0.0;
         try {
-            // Extraer el monto del TextView (S/ 1,234.56 -> 1234.56)
             String amountStr = amountDueTextView.getText().toString()
                     .replace("S/ ", "")
-                    .replace(",", "");
+                    .replace(",", "")
+                    .trim();
             amount = Double.parseDouble(amountStr);
         } catch (NumberFormatException e) {
             Toast.makeText(this, "Error: Monto de pago inválido.", Toast.LENGTH_SHORT).show();
             return;
         }
 
-
-        if (amount > 0 && !currentUserId.equals("-1")) {
-            firestoreManager.recordPaymentRequest(currentUserId, dummyRoomId, amount, new FirestoreManager.FirestoreCallback() {
-                @Override
-                public void onUserExists(boolean exists, String userId, String userRole) {}
-                @Override
-                public void onUserRegistered(boolean success) {} // Usamos onSuccess/onFailure
-
-                @Override
-                public void onSuccess(boolean success) {
-                    Toast.makeText(PaymentActivity.this, "Solicitud de pago registrada. Esperando confirmación del propietario.", Toast.LENGTH_LONG).show();
-                    finish();
-                }
-
-                @Override
-                public void onFailure(Exception e) {
-                    Toast.makeText(PaymentActivity.this, "Error al enviar la solicitud de pago: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                }
-            });
-        } else {
+        if (amount <= 0) {
             Toast.makeText(this, "No se puede registrar un pago de 0.", Toast.LENGTH_SHORT).show();
+            return;
         }
+
+        final double finalAmount = amount;
+
+        // AHORA: Buscamos el ID real de la habitación en Firestore
+        // (Asegúrate de haber agregado getRoomIdByTenantId en tu FirestoreManager como te mostré antes)
+        firestoreManager.getRoomIdByTenantId(currentUserId, new FirestoreManager.FirestoreCallback() {
+            @Override
+            public void onUserExists(boolean exists, String roomId, String userRole) {
+                if (exists && roomId != null) {
+                    // ¡Éxito! Tenemos el ID real (roomId), procedemos a registrar
+                    performPaymentRecording(roomId, finalAmount);
+                } else {
+                    Toast.makeText(PaymentActivity.this, "Error: No se encontró un contrato de habitación activo.", Toast.LENGTH_LONG).show();
+                }
+            }
+
+            @Override
+            public void onUserRegistered(boolean success) {}
+            @Override
+            public void onSuccess(boolean success) {}
+
+            @Override
+            public void onFailure(Exception e) {
+                Toast.makeText(PaymentActivity.this, "Error de red al buscar habitación: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
     }
+
+    // 2. Método auxiliar: Registra el pago usando el ID de habitación real
+    @RequiresApi(api = Build.VERSION_CODES.O)
+    private void performPaymentRecording(String realRoomId, double amount) {
+        // Llamada final para guardar el pago en la colección payment_requests
+        firestoreManager.recordPaymentRequest(currentUserId, realRoomId, amount, new FirestoreManager.FirestoreCallback() {
+            @Override
+            public void onUserExists(boolean exists, String userId, String userRole) {}
+            @Override
+            public void onUserRegistered(boolean success) {}
+
+            @Override
+            public void onSuccess(boolean success) {
+                Toast.makeText(PaymentActivity.this, "Solicitud de pago registrada. Esperando confirmación.", Toast.LENGTH_LONG).show();
+                finish(); // Cierra la pantalla y vuelve al Home
+            }
+
+            @Override
+            public void onFailure(Exception e) {
+                Toast.makeText(PaymentActivity.this, "Error al enviar solicitud: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
 }

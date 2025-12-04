@@ -91,6 +91,7 @@
                             android:textColor="@android:color/white"
                             android:textSize="14sp" />
                         <TextView
+                            android:id="@+id/text_monthly_income"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="S/ 0.00"
